@@ -74,7 +74,9 @@
   .tap:active{transform:scale(.965)}
   .tap .ring{position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(180,138,53,.55)}
   .tap .salat{font-family:"Aref Ruqaa",serif;font-size:clamp(22px,7vw,30px);line-height:1.6;color:var(--green);padding:0 30px;text-align:center;position:relative;z-index:1}
-  .tap .hint{font-family:"Reem Kufi",sans-serif;font-size:12px;color:var(--muted);margin-top:6px;position:relative;z-index:1}
+  .tap .hint{font-family:"Amiri",serif;font-weight:700;font-size:clamp(17px,5vw,20px);color:#fff;background:var(--green);padding:3px 16px 5px;border-radius:999px;margin-top:10px;position:relative;z-index:1;box-shadow:0 3px 10px rgba(47,122,98,.3);animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .tap[disabled] .hint{animation:none;background:var(--muted)}
   .tap[disabled]{cursor:default;filter:saturate(.4) opacity(.75)}
   .ripple{position:absolute;border-radius:50%;background:rgba(47,122,98,.18);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
   @keyframes rip{to{transform:scale(3);opacity:0}}
@@ -154,7 +156,7 @@
       <button class="tap" id="tap" aria-label="اضغط للصلاة على النبي">
         <span class="ring"></span>
         <span class="salat">اللهم صلِّ وسلِّم<br>على نبينا محمد</span>
-        <span class="hint" id="tapHint">اضغط مع كل صلاة</span>
+        <span class="hint" id="tapHint">اضغط هنا مع كل صلاة</span>
       </button>
     </div>
     <div class="msg" id="msg"></div>
@@ -204,10 +206,17 @@
     ["أم القيوين",25.5647,55.5552],["رأس الخيمة",25.8007,55.9762],["الفجيرة",25.1288,56.3265],["العين",24.2075,55.7447],
     ["خورفكان",25.3390,56.3560],["كلباء",25.0743,56.3550],["الذيد",25.2850,55.8810],["مكة المكرمة",21.4225,39.8262],
     ["المدينة المنورة",24.4672,39.6111],["الرياض",24.7136,46.6753],["مسقط",23.5880,58.3829],["الدوحة",25.2854,51.5310],
-    ["المنامة",26.2285,50.5860],["الكويت",29.3759,47.9774]
+    ["المنامة",26.2285,50.5860],["الكويت",29.3759,47.9774],
+    ["القاهرة",30.0444,31.2357],["عمّان",31.9539,35.9106],["القدس",31.7683,35.2137],["بيروت",33.8938,35.5018],
+    ["دمشق",33.5138,36.2765],["بغداد",33.3152,44.3661],["صنعاء",15.3694,44.1910],["الخرطوم",15.5007,32.5599],
+    ["طرابلس",32.8872,13.1913],["تونس",36.8065,10.1815],["الجزائر",36.7538,3.0588],["الرباط",34.0209,-6.8416],
+    ["نواكشوط",18.0735,-15.9582],["مقديشو",2.0469,45.3182],["جيبوتي",11.5721,43.1456],["موروني",-11.7172,43.2473]
   ];
   const sel = document.getElementById("city");
-  CITIES.forEach((c,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=c[0]; sel.appendChild(o); });
+  const GROUPS = [["الإمارات",0,11],["الحرمان والخليج",11,18],["العواصم العربية",18,CITIES.length]];
+  GROUPS.forEach(g=>{ const og=document.createElement("optgroup"); og.label=g[0];
+    for(let i=g[1];i<g[2];i++){ const o=document.createElement("option"); o.value=i; o.textContent=CITIES[i][0]; og.appendChild(o); }
+    sel.appendChild(og); });
   sel.value = store.get("sl_city", 0);
   sel.addEventListener("change", ()=>{ store.set("sl_city", +sel.value); tick(true); });
 
@@ -259,8 +268,14 @@
 
   // ---------- واجهة ----------
   const $ = id => document.getElementById(id);
-  const fmtTime = d => d.toLocaleTimeString("ar-AE",{hour:"numeric",minute:"2-digit"});
-  const fmtDate = d => d.toLocaleDateString("ar-AE",{weekday:"long",day:"numeric",month:"long"});
+  // المنطقة الزمنية لكل مدينة لعرض الأوقات بتوقيتها المحلي
+  const TZ = ["Asia/Dubai","Asia/Dubai","Asia/Dubai","Asia/Dubai","Asia/Dubai","Asia/Dubai","Asia/Dubai","Asia/Dubai","Asia/Dubai","Asia/Dubai","Asia/Dubai",
+    "Asia/Riyadh","Asia/Riyadh","Asia/Riyadh","Asia/Muscat","Asia/Qatar","Asia/Bahrain","Asia/Kuwait",
+    "Africa/Cairo","Asia/Amman","Asia/Hebron","Asia/Beirut","Asia/Damascus","Asia/Baghdad","Asia/Aden","Africa/Khartoum",
+    "Africa/Tripoli","Africa/Tunis","Africa/Algiers","Africa/Casablanca","Africa/Nouakchott","Africa/Mogadishu","Africa/Djibouti","Indian/Comoro"];
+  const fmt = (d, o) => { try{ return d.toLocaleString("ar-EG", Object.assign({timeZone: TZ[+sel.value]}, o)); }catch(e){ return d.toLocaleString("ar-EG", o); } };
+  const fmtTime = d => fmt(d, {hour:"numeric",minute:"2-digit"});
+  const fmtDate = d => fmt(d, {weekday:"long",day:"numeric",month:"long"});
   let state = null;
 
   function renderHistory(){
@@ -270,7 +285,7 @@
     ks.forEach(k=>{
       const [y,m,d] = k.split("-").map(Number);
       const li = document.createElement("li");
-      li.innerHTML = '<span>'+fmtDate(new Date(y,m-1,d))+'</span><span class="c">'+AR(getCount(k).toLocaleString("en"))+' صلاة</span>';
+      li.innerHTML = '<span>'+fmtDate(new Date(y,m-1,d,12))+'</span><span class="c">'+AR(getCount(k).toLocaleString("en"))+' صلاة</span>';
       ul.appendChild(li);
     });
   }
@@ -310,7 +325,7 @@
       if (info.active){
         $("totLabel").textContent = "صلواتك في هذه الجمعة";
         $("total").textContent = AR(getCount(info.key).toLocaleString("en"));
-        $("tapHint").textContent = "اضغط مع كل صلاة";
+        $("tapHint").textContent = "اضغط هنا مع كل صلاة";
       } else {
         const lk = lastFridayKey(info);
         $("totLabel").textContent = "حصيلتك في الجمعة الماضية";
@@ -319,7 +334,7 @@
       }
       const c = CITIES[+sel.value] || CITIES[0];
       $("times").innerHTML = "مغرب الخميس: " + fmtTime(info.start) + " — مغرب الجمعة: " + fmtTime(info.end) +
-        "<br><span style='font-size:12px'>الوقت محسوب فلكيًّا لمدينة " + c[0] + " (الغروب + دقيقتان احتياطًا)، وقد يختلف دقيقةً أو دقيقتين عن تقويم الأوقاف.</span>";
+        "<br><span style='font-size:12px'>الأوقات بالتوقيت المحلي لمدينة " + c[0] + "، محسوبة فلكيًّا (الغروب + دقيقتان احتياطًا)، وقد يختلف دقيقةً أو دقيقتين عن تقويم الأوقاف.</span>";
       renderHistory();
     }
   }
