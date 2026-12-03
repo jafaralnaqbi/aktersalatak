@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>أكثروا الصلاة عليَّ — عداد الجمعة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#efe5cc; --bg2:#fdfaf2; --gold:#b48a35; --gold2:#8c6a1e; --cream:#23463b;
+    --muted:#6f7f74; --card:rgba(255,255,255,.75); --line:rgba(180,138,53,.40); --green:#2f7a62;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Amiri",serif;color:var(--cream);
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(214,180,100,.28), transparent 55%),
+      radial-gradient(ellipse at 50% 120%, rgba(47,122,98,.10), transparent 50%),
+      linear-gradient(180deg,var(--bg2),var(--bg1) 60%);
+    background-attachment:fixed;
+    overflow-x:hidden;
+  }
+  /* نقش هندسي خفيف */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.10;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23b48a35' stroke-width='1'%3E%3Cpath d='M40 6 L49 31 L74 40 L49 49 L40 74 L31 49 L6 40 L31 31 Z'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:80px 80px;
+  }
+  .wrap{position:relative;max-width:560px;margin:0 auto;padding:22px 18px 40px;display:flex;flex-direction:column;align-items:center;gap:18px}
+
+  /* الترويسة */
+  .crown{width:100%;text-align:center}
+  .crown svg{width:150px;height:auto;display:block;margin:0 auto 4px}
+  .title{font-family:"Aref Ruqaa",serif;font-size:34px;color:var(--gold2);margin:0;line-height:1.3;
+    text-shadow:0 1px 0 #fff}
+  .sub{font-family:"Amiri",serif;font-weight:700;font-size:21px;color:var(--green);margin-top:4px}
+
+  /* بطاقة الحديث */
+  .hadith{position:relative;width:100%;padding:26px 22px 20px;border-radius:22px;background:var(--card);
+    border:1px solid var(--line);box-shadow:0 10px 30px rgba(120,95,40,.12), inset 0 0 0 6px rgba(180,138,53,.06);
+    text-align:center}
+  .hadith::before,.hadith::after{content:"❁";position:absolute;top:10px;color:var(--gold);opacity:.7;font-size:16px}
+  .hadith::before{right:14px}.hadith::after{left:14px}
+  .hadith .lead{font-size:16px;color:var(--muted);margin-bottom:8px}
+  .hadith .matn{font-size:25px;line-height:2;color:var(--cream);margin:0}
+  .hadith .matn b{color:var(--green);font-weight:700}
+  .hadith .src{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.8;border-top:1px dashed var(--line);padding-top:10px}
+
+  /* شريط الحالة والعد التنازلي */
+  .status{width:100%;text-align:center;padding:16px 14px;border-radius:18px;background:rgba(255,255,255,.6);border:1px solid rgba(180,138,53,.25)}
+  .status .label{font-family:"Reem Kufi",sans-serif;font-size:14px;color:var(--gold)}
+  .countdown{display:flex;justify-content:center;gap:10px;margin:10px 0 6px;direction:rtl}
+  .unit{min-width:62px;padding:8px 4px;border-radius:12px;background:#fff;border:1px solid rgba(180,138,53,.30);box-shadow:0 2px 6px rgba(120,95,40,.08)}
+  .unit .n{font-family:"Reem Kufi",sans-serif;font-size:26px;color:var(--green);line-height:1.1;font-variant-numeric:tabular-nums}
+  .unit .t{font-size:12px;color:var(--muted)}
+  .status .note{font-size:14px;color:var(--muted)}
+  .bar{height:6px;border-radius:6px;background:rgba(180,138,53,.15);overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:6px;transition:width .6s}
+
+  /* العداد */
+  .tapzone{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:4px}
+  .total-label{font-family:"Reem Kufi",sans-serif;font-size:14px;color:var(--muted)}
+  .total{font-family:"Reem Kufi",sans-serif;font-size:58px;color:var(--gold2);line-height:1;font-variant-numeric:tabular-nums;
+    text-shadow:0 2px 0 #fff}
+  .btn-wrap{position:relative;width:min(78vw,300px);aspect-ratio:1}
+  .tap{position:absolute;inset:0;border-radius:50%;border:none;cursor:pointer;padding:0;
+    background:radial-gradient(circle at 50% 30%, #fffdf6 0%, #f6edd4 60%, #ead9ae 100%);
+    box-shadow:0 0 0 3px var(--gold), 0 0 0 10px rgba(180,138,53,.14), 0 16px 40px rgba(120,95,40,.25), inset 0 -10px 24px rgba(180,138,53,.18), inset 0 8px 18px rgba(255,255,255,.9);
+    color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transition:transform .08s ease, box-shadow .2s; user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+  .tap:active{transform:scale(.965)}
+  .tap .ring{position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(180,138,53,.55)}
+  .tap .salat{font-family:"Aref Ruqaa",serif;font-size:clamp(22px,7vw,30px);line-height:1.6;color:var(--green);padding:0 30px;text-align:center;position:relative;z-index:1}
+  .tap .hint{font-family:"Reem Kufi",sans-serif;font-size:12px;color:var(--muted);margin-top:6px;position:relative;z-index:1}
+  .tap[disabled]{cursor:default;filter:saturate(.4) opacity(.75)}
+  .ripple{position:absolute;border-radius:50%;background:rgba(47,122,98,.18);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+  @keyframes rip{to{transform:scale(3);opacity:0}}
+  .plus{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-family:"Reem Kufi",sans-serif;color:var(--gold2);font-size:22px;pointer-events:none;animation:up .8s ease-out forwards}
+  @keyframes up{to{top:-4%;opacity:0}}
+  .small-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .chip{font-family:"Amiri",serif;font-weight:700;font-size:16px;color:var(--cream);background:rgba(255,255,255,.7);border:1px solid rgba(180,138,53,.4);
+    padding:6px 18px;border-radius:999px;cursor:pointer}
+  .chip:active{background:rgba(180,138,53,.15)}
+  .msg{min-height:26px;font-size:17px;color:var(--green);text-align:center;transition:opacity .4s}
+
+  /* الحصيلة والسجل */
+  .card{width:100%;padding:16px 18px;border-radius:18px;background:var(--card);border:1px solid rgba(180,138,53,.25);box-shadow:0 6px 20px rgba(120,95,40,.08)}
+  .card h3{margin:0 0 8px;font-family:"Reem Kufi",sans-serif;font-weight:600;font-size:15px;color:var(--gold)}
+  .hist{list-style:none;margin:0;padding:0}
+  .hist li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed rgba(180,138,53,.25);font-size:16px}
+  .hist li:last-child{border:none}
+  .hist .c{font-family:"Reem Kufi",sans-serif;color:var(--green)}
+  .empty{color:var(--muted);font-size:15px}
+  .settings{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+  select{font-family:"Amiri",serif;font-size:15px;background:#fff;color:var(--cream);border:1px solid rgba(180,138,53,.4);border-radius:10px;padding:6px 10px}
+  .times{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.9}
+
+  /* نافذة التأكيد والختام */
+  .modal{position:fixed;inset:0;background:rgba(60,50,25,.35);display:none;align-items:center;justify-content:center;padding:20px;z-index:20;backdrop-filter:blur(3px)}
+  .modal.show{display:flex}
+  .box{max-width:380px;width:100%;text-align:center;padding:26px 22px;border-radius:22px;background:linear-gradient(180deg,#fffdf6,#f4ead0);border:1px solid var(--gold);box-shadow:0 20px 60px rgba(80,60,20,.3)}
+  .box h2{font-family:"Aref Ruqaa",serif;color:var(--gold2);margin:0 0 6px;font-size:28px}
+  .box p{margin:6px 0;font-size:18px;line-height:1.9}
+  .box .big{font-family:"Reem Kufi",sans-serif;font-size:52px;color:var(--green)}
+  .box .acts{display:flex;gap:10px;justify-content:center;margin-top:14px}
+  .box button{font-family:"Reem Kufi",sans-serif;font-size:15px;padding:9px 18px;border-radius:999px;cursor:pointer;border:1px solid var(--gold);background:var(--green);color:#fff;border-color:var(--green)}
+  .box button.ghost{background:transparent;color:var(--green)}
+  footer{font-size:13px;color:var(--muted);text-align:center;opacity:.8;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="crown">
+    <svg viewBox="0 0 200 60" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#b48a35" stop-opacity="0"/><stop offset=".5" stop-color="#8c6a1e"/><stop offset="1" stop-color="#b48a35" stop-opacity="0"/></linearGradient></defs>
+      <path d="M10 40 H80" stroke="url(#g)" stroke-width="1.2"/><path d="M120 40 H190" stroke="url(#g)" stroke-width="1.2"/>
+      <g transform="translate(100 34)" fill="none" stroke="#b48a35" stroke-width="1.3">
+        <path d="M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6 Z" fill="rgba(180,138,53,.15)"/>
+        <rect x="-11" y="-11" width="22" height="22" transform="rotate(45)"/>
+        <rect x="-11" y="-11" width="22" height="22"/>
+        <circle r="4" fill="#2f7a62" stroke="none"/>
+      </g>
+    </svg>
+    <h1 class="title">ليلةُ الجمعةِ ويومُها</h1>
+    <div class="sub">عدّاد الصلاة على النبي ﷺ</div>
+  </header>
+
+  <section class="hadith">
+    <div class="lead">عن أنس بن مالك رضي الله عنه قال: قال رسول الله ﷺ:</div>
+    <p class="matn">«<b>أكثِروا الصلاةَ عليَّ يومَ الجمعةِ وليلةَ الجمعةِ</b>، فمَن صلَّى عليَّ صلاةً صلَّى اللهُ عليه عشرًا»</p>
+    <div class="src">أخرجه البيهقي في السنن الكبرى (٣/ ٢٤٩)، وحسّنه الألباني لشواهده في السلسلة الصحيحة (١٤٠٧)، وقال الذهبي: إسناده صالح.</div>
+  </section>
+
+  <section class="status" id="status">
+    <div class="label" id="stLabel">…</div>
+    <div class="countdown" id="cd">
+      <div class="unit"><div class="n" id="cdD">0</div><div class="t">يوم</div></div>
+      <div class="unit"><div class="n" id="cdH">00</div><div class="t">ساعة</div></div>
+      <div class="unit"><div class="n" id="cdM">00</div><div class="t">دقيقة</div></div>
+      <div class="unit"><div class="n" id="cdS">00</div><div class="t">ثانية</div></div>
+    </div>
+    <div class="note" id="stNote"></div>
+    <div class="bar" id="barWrap"><i id="bar"></i></div>
+  </section>
+
+  <section class="tapzone">
+    <div class="total-label" id="totLabel">صلواتك في هذه الجمعة</div>
+    <div class="total" id="total">٠</div>
+    <div class="btn-wrap">
+      <button class="tap" id="tap" aria-label="اضغط للصلاة على النبي">
+        <span class="ring"></span>
+        <span class="salat">اللهم صلِّ وسلِّم<br>على نبينا محمد</span>
+        <span class="hint" id="tapHint">اضغط مع كل صلاة</span>
+      </button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="small-row">
+      <button class="chip" id="undo">تراجع عن واحدة</button>
+      <button class="chip" id="reset">تصفير هذه الجمعة</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>حصيلة الجُمَع السابقة</h3>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <section class="card">
+    <h3>المدينة ووقت المغرب</h3>
+    <div class="settings">
+      <span>حساب وقت المغرب حسب:</span>
+      <select id="city"></select>
+    </div>
+    <div class="times" id="times"></div>
+  </section>
+
+  <footer>يبدأ العدّاد بغروب شمس الخميس (دخول ليلة الجمعة)، وينتهي بأذان المغرب يوم الجمعة.<br>العدد محفوظ على هذا الجهاز وفي هذا المتصفح، فلكلِّ شخصٍ عدّاده.</footer>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box" id="box"></div>
+</div>
+
+<script>
+(function(){
+  // ---------- أدوات ----------
+  const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const pad = n => String(n).padStart(2,"0");
+  const store = {
+    get(k, def){ try{ const v = localStorage.getItem(k); return v===null?def:JSON.parse(v);}catch(e){ return def; } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  };
+  const mem = {}; // احتياط إن لم يتوفر التخزين
+  const getCount = key => { const v = store.get("sl_"+key, null); return v===null ? (mem[key]||0) : v; };
+  const setCount = (key, v) => { mem[key]=v; store.set("sl_"+key, v); const ks = store.get("sl_keys", []); if(!ks.includes(key)){ ks.push(key); store.set("sl_keys", ks);} };
+
+  // ---------- المدن ----------
+  const CITIES = [
+    ["الشارقة",25.3463,55.4209],["دبي",25.2048,55.2708],["أبوظبي",24.4539,54.3773],["عجمان",25.4052,55.5136],
+    ["أم القيوين",25.5647,55.5552],["رأس الخيمة",25.8007,55.9762],["الفجيرة",25.1288,56.3265],["العين",24.2075,55.7447],
+    ["خورفكان",25.3390,56.3560],["كلباء",25.0743,56.3550],["الذيد",25.2850,55.8810],["مكة المكرمة",21.4225,39.8262],
+    ["المدينة المنورة",24.4672,39.6111],["الرياض",24.7136,46.6753],["مسقط",23.5880,58.3829],["الدوحة",25.2854,51.5310],
+    ["المنامة",26.2285,50.5860],["الكويت",29.3759,47.9774]
+  ];
+  const sel = document.getElementById("city");
+  CITIES.forEach((c,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=c[0]; sel.appendChild(o); });
+  sel.value = store.get("sl_city", 0);
+  sel.addEventListener("change", ()=>{ store.set("sl_city", +sel.value); tick(true); });
+
+  // ---------- حساب الغروب (خوارزمية SunCalc) ----------
+  const rad = Math.PI/180, dayMs = 864e5, J1970 = 2440588, J2000 = 2451545, J0 = 0.0009, e = rad*23.4397;
+  const toJulian = d => d.valueOf()/dayMs - 0.5 + J1970;
+  const fromJulian = j => new Date((j + 0.5 - J1970) * dayMs);
+  const toDays = d => toJulian(d) - J2000;
+  const declination = l => Math.asin(Math.sin(0)*Math.cos(e) + Math.cos(0)*Math.sin(e)*Math.sin(l));
+  const M_ = d => rad*(357.5291 + 0.98560028*d);
+  const L_ = M => { const C = rad*(1.9148*Math.sin(M) + 0.02*Math.sin(2*M) + 0.0003*Math.sin(3*M)); return M + C + rad*102.9372 + Math.PI; };
+  function sunset(date, lat, lng){
+    const lw = rad*-lng, phi = rad*lat, d = toDays(date);
+    const n = Math.round(d - J0 - lw/(2*Math.PI));
+    const ds = J0 + lw/(2*Math.PI) + n;
+    const M = M_(ds), L = L_(M), dec = declination(L);
+    const h = -0.833*rad;
+    const w = Math.acos((Math.sin(h) - Math.sin(phi)*Math.sin(dec)) / (Math.cos(phi)*Math.cos(dec)));
+    const a = J0 + (w + lw)/(2*Math.PI) + n;
+    const Jset = J2000 + a + 0.0053*Math.sin(M) - 0.0069*Math.sin(2*L);
+    return fromJulian(Jset);
+  }
+  const IHTIYAT = 2*60*1000; // احتياط دقيقتان بعد الغروب كما في التقاويم الرسمية تقريبًا
+  function maghribOn(y, m, d){
+    const c = CITIES[+sel.value] || CITIES[0];
+    const noon = new Date(y, m, d, 12, 0, 0);
+    return new Date(sunset(noon, c[1], c[2]).getTime() + IHTIYAT);
+  }
+  const keyOf = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+
+  // ---------- نافذة الجمعة ----------
+  function windowInfo(now){
+    const dow = now.getDay(); // 4 خميس، 5 جمعة
+    // أوجد خميس هذا الأسبوع الأقرب (اليوم أو القادم)
+    const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let thu = new Date(base); thu.setDate(base.getDate() + ((4 - dow + 7) % 7));
+    if (dow === 5) thu.setDate(base.getDate() - 1);
+    let fri = new Date(thu); fri.setDate(thu.getDate()+1);
+    let start = maghribOn(thu.getFullYear(), thu.getMonth(), thu.getDate());
+    let end = maghribOn(fri.getFullYear(), fri.getMonth(), fri.getDate());
+    if (now >= end){ // انقضت جمعة هذا الأسبوع → الأسبوع القادم
+      thu.setDate(thu.getDate()+7); fri.setDate(fri.getDate()+7);
+      start = maghribOn(thu.getFullYear(), thu.getMonth(), thu.getDate());
+      end = maghribOn(fri.getFullYear(), fri.getMonth(), fri.getDate());
+    }
+    return { active: now >= start && now < end, start, end, key: keyOf(fri), fri };
+  }
+  function lastFridayKey(info){ const f = new Date(info.fri); f.setDate(f.getDate()-7); return keyOf(f); }
+
+  // ---------- واجهة ----------
+  const $ = id => document.getElementById(id);
+  const fmtTime = d => d.toLocaleTimeString("ar-AE",{hour:"numeric",minute:"2-digit"});
+  const fmtDate = d => d.toLocaleDateString("ar-AE",{weekday:"long",day:"numeric",month:"long"});
+  let state = null;
+
+  function renderHistory(){
+    const ks = store.get("sl_keys", []).filter(k => state && k !== state.key).sort().reverse().slice(0,10);
+    const ul = $("hist"); ul.innerHTML = "";
+    if(!ks.length){ ul.innerHTML = '<li class="empty">ستظهر هنا حصيلة كل جمعة بعد انقضائها بإذن الله.</li>'; return; }
+    ks.forEach(k=>{
+      const [y,m,d] = k.split("-").map(Number);
+      const li = document.createElement("li");
+      li.innerHTML = '<span>'+fmtDate(new Date(y,m-1,d))+'</span><span class="c">'+AR(getCount(k).toLocaleString("en"))+' صلاة</span>';
+      ul.appendChild(li);
+    });
+  }
+
+  function tick(force){
+    const now = new Date();
+    const info = windowInfo(now);
+    const changed = !state || state.key !== info.key || state.active !== info.active;
+    // ختام الجمعة: أظهر الحصيلة مرة واحدة
+    if (state && state.active && !info.active) showSummary(state.key);
+    state = info;
+
+    const target = info.active ? info.end : info.start;
+    let diff = Math.max(0, target - now);
+    const D = Math.floor(diff/dayMs); diff -= D*dayMs;
+    const H = Math.floor(diff/36e5); diff -= H*36e5;
+    const M = Math.floor(diff/6e4); diff -= M*6e4;
+    const S = Math.floor(diff/1e3);
+    $("cdD").textContent = AR(D); $("cdH").textContent = AR(pad(H)); $("cdM").textContent = AR(pad(M)); $("cdS").textContent = AR(pad(S));
+    $("cdD").parentElement.style.display = D ? "" : "none";
+
+    if (info.active){
+      $("stLabel").textContent = "الباقي على أذان مغرب الجمعة";
+      $("stNote").textContent = "ينتهي الوقت " + fmtDate(info.end) + " الساعة " + fmtTime(info.end);
+      $("barWrap").style.display = "";
+      $("bar").style.width = (100 * (now - info.start) / (info.end - info.start)).toFixed(2) + "%";
+    } else {
+      $("stLabel").textContent = "الباقي على دخول ليلة الجمعة";
+      $("stNote").textContent = "يبدأ العدّاد مع مغرب " + fmtDate(info.start) + " الساعة " + fmtTime(info.start);
+      $("barWrap").style.display = "none";
+    }
+
+    if (changed || force){
+      const tap = $("tap");
+      tap.disabled = !info.active;
+      $("undo").style.display = $("reset").style.display = info.active ? "" : "none";
+      if (info.active){
+        $("totLabel").textContent = "صلواتك في هذه الجمعة";
+        $("total").textContent = AR(getCount(info.key).toLocaleString("en"));
+        $("tapHint").textContent = "اضغط مع كل صلاة";
+      } else {
+        const lk = lastFridayKey(info);
+        $("totLabel").textContent = "حصيلتك في الجمعة الماضية";
+        $("total").textContent = AR(getCount(lk).toLocaleString("en"));
+        $("tapHint").textContent = "يُفتح العدّاد ليلة الجمعة";
+      }
+      const c = CITIES[+sel.value] || CITIES[0];
+      $("times").innerHTML = "مغرب الخميس: " + fmtTime(info.start) + " — مغرب الجمعة: " + fmtTime(info.end) +
+        "<br><span style='font-size:12px'>الوقت محسوب فلكيًّا لمدينة " + c[0] + " (الغروب + دقيقتان احتياطًا)، وقد يختلف دقيقةً أو دقيقتين عن تقويم الأوقاف.</span>";
+      renderHistory();
+    }
+  }
+
+  // ---------- الضغط ----------
+  const MILESTONES = {33:"بارك الله فيك ✦", 100:"مئة صلاة… صلّى الله عليك بها ألفًا", 300:"ثلاثمئة! زادك الله نورًا", 500:"خمسمئة صلاة، ما أطيب لسانك", 1000:"ألف صلاة على الحبيب ﷺ", 2000:"ألفان! هنيئًا لك", 5000:"خمسة آلاف… اللهم تقبّل"};
+  let msgTimer;
+  function say(t){ const m=$("msg"); m.textContent=t; m.style.opacity=1; clearTimeout(msgTimer); msgTimer=setTimeout(()=>m.style.opacity=0,3500); }
+
+  $("tap").addEventListener("pointerdown", ev => {
+    if (!state || !state.active) return;
+    const btn = $("tap");
+    const n = getCount(state.key) + 1;
+    setCount(state.key, n);
+    $("total").textContent = AR(n.toLocaleString("en"));
+    try{ navigator.vibrate && navigator.vibrate(12); }catch(e){}
+    const r = btn.getBoundingClientRect(), s = Math.max(r.width, r.height)/2;
+    const rp = document.createElement("span"); rp.className="ripple";
+    rp.style.width = rp.style.height = s+"px";
+    rp.style.left = (ev.clientX - r.left - s/2)+"px"; rp.style.top = (ev.clientY - r.top - s/2)+"px";
+    btn.appendChild(rp); setTimeout(()=>rp.remove(),650);
+    const pl = document.createElement("span"); pl.className="plus"; pl.textContent="+١";
+    btn.parentElement.appendChild(pl); setTimeout(()=>pl.remove(),850);
+    if (MILESTONES[n]) say(MILESTONES[n]); else if (n % 1000 === 0) say(AR(n.toLocaleString("en")) + " صلاة، تقبّل الله");
+  });
+
+  $("undo").addEventListener("click", ()=>{
+    if (!state || !state.active) return;
+    const n = Math.max(0, getCount(state.key) - 1);
+    setCount(state.key, n); $("total").textContent = AR(n.toLocaleString("en"));
+  });
+
+  // ---------- النوافذ ----------
+  const modal = $("modal"), box = $("box");
+  const close = ()=> modal.classList.remove("show");
+  modal.addEventListener("click", e => { if (e.target === modal) close(); });
+
+  $("reset").addEventListener("click", ()=>{
+    box.innerHTML = '<h2>تصفير العدّاد؟</h2><p>سيُمحى عدد صلواتك لهذه الجمعة فقط.</p><div class="acts"><button id="yes">نعم، صفّر</button><button class="ghost" id="no">إلغاء</button></div>';
+    modal.classList.add("show");
+    $("no").onclick = close;
+    $("yes").onclick = ()=>{ setCount(state.key, 0); $("total").textContent = AR(0); close(); };
+  });
+
+  function showSummary(key){
+    const n = getCount(key);
+    box.innerHTML = '<h2>انقضت الجمعة</h2><p>صلّيتَ على النبي ﷺ في ليلة الجمعة ويومها</p><div class="big">'+AR(n.toLocaleString("en"))+'</div><p>مرة، فصلّى الله عليك بها '+AR((n*10).toLocaleString("en"))+' صلاة بإذنه تعالى.</p><div class="acts"><button id="ok">تقبّل الله</button></div>';
+    modal.classList.add("show");
+    $("ok").onclick = close;
+    store.set("sl_shown_"+key, true);
+  }
+
+  // إن فُتحت الصفحة بعد انقضاء جمعة لم تُعرض حصيلتها
+  tick(true);
+  if (!state.active){
+    const lk = lastFridayKey(state);
+    if (getCount(lk) > 0 && !store.get("sl_shown_"+lk, false)) showSummary(lk);
+  }
+  setInterval(()=>tick(false), 1000);
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) tick(true); });
+})();
+</script>
+</body>
+</html>
